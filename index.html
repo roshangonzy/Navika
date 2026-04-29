@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICSE Grade 10 Physics Quiz</title>
+    <!-- Include html2pdf library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --bg-color: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-light: #64748b;
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --border: #e2e8f0;
+            --easy-color: #10b981;
+            --medium-color: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* --- Login Overlay Styles --- */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .login-card {
+            background: var(--surface);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .login-input:focus { outline: none; border-color: var(--primary); }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: opacity 0.2s;
+        }
+
+        .login-btn:hover { opacity: 0.9; }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: none;
+            font-weight: bold;
+        }
+        
+        .troubleshoot-btn {
+            margin-top: 25px;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+        
+        .troubleshoot-btn:hover { color: var(--danger); }
+
+        /* --- App Styles --- */
+        #app-content { display: none; }
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--surface);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+
+        header h1 { color: var(--primary-dark); font-size: 2rem; margin-bottom: 5px; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 1.05rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            padding: 5px 12px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .logout-btn:hover { background: #dc2626; }
+
+        .export-all-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background-color: var(--text-main);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .export-all-btn:hover { opacity: 0.9; }
+
+        @media (max-width: 600px) {
+            .export-all-btn { position: static; display: block; width: 100%; margin-top: 15px; }
+        }
+
+        /* Level Tabs */
+        .level-tabs { display: flex; gap: 15px; margin-bottom: 20px; justify-content: center; }
+        .level-btn {
+            padding: 10px 30px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+        .level-btn#btn-easy.active { background: var(--easy-color); color: white; border-color: var(--easy-color); }
+        .level-btn#btn-medium.active { background: var(--medium-color); color: white; border-color: var(--medium-color); }
+
+        /* Chapter Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+        .tab-btn {
+            padding: 12px 24px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-light);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Score Badge */
+        .score-badge { background: #e2e8f0; color: var(--text-main); padding: 2px 8px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; }
+        .tab-btn.active .score-badge { background: white; color: var(--primary); }
+
+        /* Main Content Area */
+        .content-card {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+        .content-card.active { display: block; }
+
+        /* Questions */
+        .question-block { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border); page-break-inside: avoid; }
+        .question-block:last-child { border-bottom: none; }
+        .question-text { font-size: 1.15rem; font-weight: 600; margin-bottom: 15px; color: var(--text-main); }
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 600px) { .options-grid { grid-template-columns: 1fr 1fr; } }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            background: #f8fafc;
+        }
+        .option-label:hover:not(.locked) { background: #e2e8f0; }
+        .option-label input[type="radio"] { margin-right: 15px; transform: scale(1.3); accent-color: var(--primary); }
+        .option-label input[type="radio"]:disabled { cursor: not-allowed; }
+
+        .option-label.locked { cursor: not-allowed; opacity: 0.85; }
+        .option-label.correct-choice { background-color: var(--success-bg); border-color: var(--success); font-weight: 600; }
+        .option-label.incorrect-choice { background-color: var(--danger-bg); border-color: var(--danger); opacity: 0.6; text-decoration: line-through; }
+
+        /* --- Feedback Panels Styles --- */
+        .feedback-container {
+            margin-top: 15px;
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        .feedback-header {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .feedback-panels {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        @media (min-width: 768px) {
+            .feedback-panels { grid-template-columns: 1fr 1fr; }
+        }
+        .panel {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .panel h4 {
+            color: var(--primary-dark);
+            margin: 0 0 8px 0;
+            font-size: 1rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 5px;
+        }
+        .panel p { margin: 0; font-size: 0.95rem; color: #334155; line-height: 1.5; }
+        .feedback-container.correct .panel { border-left: 4px solid var(--success); background: #f0fdf4; }
+        .feedback-container.incorrect .panel { border-left: 4px solid var(--danger); background: #fef2f2; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Buttons */
+        .btn { display: inline-block; width: 100%; padding: 15px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; text-align: center; color: white; }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background-color: var(--primary); margin-top: 20px; }
+        .btn-secondary { background-color: var(--text-light); margin-top: 10px; }
+        .btn-dark { background-color: var(--text-main); margin-top: 10px; }
+        .btn-danger { background-color: var(--danger); margin-top: 10px; }
+
+        /* Report Styles */
+        .report-header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid var(--border); }
+        .score-box { background: var(--success-bg); border: 2px solid var(--success); border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 30px; }
+        .score-box h2 { color: var(--success); font-size: 2.5rem; margin: 10px 0; }
+        .score-box p { color: #047857; font-weight: 600; font-size: 1.2rem; }
+
+        .review-item { padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 6px solid; background: #f8fafc; page-break-inside: avoid; }
+        .review-item.correct { border-left-color: var(--success); }
+        .review-item.incorrect { border-left-color: var(--danger); }
+        
+        .review-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85rem; margin-bottom: 10px; }
+        .badge-correct { background: var(--success-bg); color: var(--success); }
+        .badge-incorrect { background: var(--danger-bg); color: var(--danger); }
+
+    </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login-overlay">
+    <div class="login-card">
+        <h2 style="color: var(--primary-dark); margin-bottom: 5px;">ICSE Grade 10 Physics</h2>
+        <p style="color: var(--text-light); margin-bottom: 25px;">Light (Unit 2) Assessment</p>
+        
+        <!-- Note: Placeholder genericized as requested -->
+        <input type="text" id="username" class="login-input" placeholder="Enter Username">
+        <input type="password" id="password" class="login-input" placeholder="Enter Password" onkeypress="handleEnter(event)">
+        
+        <button class="login-btn" onclick="handleLogin()">Login to Dashboard</button>
+        <div id="login-error" class="error-msg">Invalid username or password.</div>
+        
+        <!-- Troubleshooting Button -->
+        <button class="troubleshoot-btn" onclick="clearAppData()">Clear Local Data (Troubleshooting)</button>
+    </div>
+</div>
+
+<!-- Main Application -->
+<div id="app-content" class="container">
+    <header>
+        <h1>ICSE Grade 10 Physics Quiz</h1>
+        <p>Unit 2: Light (Refraction, Lenses, Spectrum)</p>
+        
+        <div class="user-info">
+            <span id="welcome-text"></span>
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+
+        <button class="export-all-btn" onclick="exportAllScores()">📄 Export All Scores</button>
+    </header>
+
+    <div class="level-tabs">
+        <button class="level-btn active" id="btn-easy" onclick="setLevel('easy')">Core Concepts</button>
+        <button class="level-btn" id="btn-medium" onclick="setLevel('medium')">Board Applications</button>
+    </div>
+
+    <div class="tabs" id="tabs-container">
+        <button class="tab-btn active" id="tab-ch1" onclick="loadQuiz('ch1')">Ch 1: Refraction <span id="badge-ch1"></span></button>
+        <button class="tab-btn" id="tab-ch2" onclick="loadQuiz('ch2')">Ch 2: Lenses <span id="badge-ch2"></span></button>
+        <button class="tab-btn" id="tab-ch3" onclick="loadQuiz('ch3')">Ch 3: Spectrum <span id="badge-ch3"></span></button>
+    </div>
+
+    <div id="quiz-view" class="content-card active">
+        <h2 id="quiz-title" style="margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px;"></h2>
+        <div id="questions-container"></div>
+        <div id="submit-container"></div>
+    </div>
+
+    <div id="report-view" class="content-card">
+        <div id="printable-report"></div>
+        <button class="btn btn-dark" onclick="exportPDF()">📄 Export Detailed Report as PDF</button>
+        <button class="btn btn-primary" onclick="backToQuizzes()">↩ Back to Quizzes</button>
+        <button class="btn btn-danger" onclick="retakeQuiz()">↻ Clear Points & Retake This Quiz</button>
+    </div>
+</div>
+
+<script>
+    // Note: Kept original accounts for functionality but placeholder is generic.
+    const validAccounts = { 'navika': '1234', 'sambhav': '1234' };
+
+    // --- ICSE GRADE 10 PHYSICS QUESTIONS DATASET ---
+    const quizData = {
+        easy: {
+            ch1: {
+                title: "Refraction at Plane Surfaces (Core Concepts)",
+                questions: [
+                    { q: "What is the primary cause of refraction of light when it passes from one medium to another?", o: ["Change in temperature", "Change in the speed of light", "Change in the frequency of light", "Change in the intensity of light"], a: 1, e: "Refraction occurs strictly because light travels at different speeds in different optical media. For example, it slows down when entering water from air.", n: "While the speed and wavelength change during refraction, the frequency of light remains absolutely constant because it depends solely on the source emitting it." },
+                    { q: "According to Snell's law, the ratio of the sine of the angle of incidence to the sine of the angle of refraction is a constant. What is this constant called?", o: ["Refractive index", "Critical angle", "Optical density", "Lateral displacement"], a: 0, e: "The constant is the refractive index (μ or n) of the second medium with respect to the first medium.", n: "Snell's Law is mathematically expressed as sin(i) / sin(r) = constant. This constant is a measure of how much a medium bends the light entering it." },
+                    { q: "When a ray of light travels from an optically denser medium to a rarer medium, how does it bend?", o: ["Towards the normal", "Away from the normal", "It passes undeviated", "It reflects completely"], a: 1, e: "When moving from dense to rare (like glass to air), light speeds up, causing the ray to bend away from the normal line.", n: "Conversely, when moving from rare to dense (air to glass), light slows down and bends towards the normal. Remember the acronym 'DRA' - Dense to Rare: Away." },
+                    { q: "Which of the following is an essential condition for Total Internal Reflection (TIR) to occur?", o: ["Light must travel from a rarer to a denser medium.", "The angle of incidence must be less than the critical angle.", "Light must travel from a denser to a rarer medium.", "The angle of refraction must be 90°."], a: 2, e: "TIR can only occur when light attempts to travel from an optically denser medium to a rarer medium and gets trapped.", n: "Two conditions are absolutely mandatory for TIR: 1) Denser to rarer medium. 2) The angle of incidence must be strictly greater than the critical angle of that medium." },
+                    { q: "The formula relating Refractive Index (μ), Real Depth, and Apparent Depth is:", o: ["μ = Apparent Depth / Real Depth", "μ = Real Depth / Apparent Depth", "μ = Real Depth × Apparent Depth", "μ = Real Depth - Apparent Depth"], a: 1, e: "Refractive index is the ratio of real depth to apparent depth.", n: "This is why a coin at the bottom of a pool of water appears raised. The water bends the light, making the apparent depth smaller than the real physical depth." },
+                    { q: "When light is refracted from one medium to another, which physical quantity remains completely unchanged?", o: ["Velocity (V)", "Wavelength (λ)", "Frequency (f)", "Amplitude"], a: 2, e: "Frequency is an inherent property of the source producing the wave. Once light is emitted, its frequency never changes, regardless of the medium it enters.", n: "However, the speed (V) and the wavelength (λ) both change proportionally. Since V = fλ, if speed drops, wavelength must compress." },
+                    { q: "Under what specific condition will a light ray pass from one optical medium to another without suffering any deviation?", o: ["Angle of incidence is 90°", "Angle of incidence is 0° (Normal Incidence)", "Angle of refraction is 45°", "Critical angle is reached"], a: 1, e: "When light strikes exactly perpendicular to the surface (angle of incidence = 0° to the normal), it passes straight through without bending.", n: "Even though it does not bend, its speed and wavelength still change. A ray can also pass undeviated if both media happen to have the exact same refractive index." },
+                    { q: "What is the correct mathematical relationship between the Critical Angle (C) and the Refractive Index (μ) of a denser medium with respect to air?", o: ["μ = sin C", "μ = 1 / sin C", "μ = tan C", "μ = 1 / cos C"], a: 1, e: "The refractive index is inversely proportional to the sine of the critical angle.", n: "This means that media with a very high refractive index (like diamond, μ=2.4) have a very low critical angle (C=24°), making them trap light very easily through TIR." },
+                    { q: "If the speed of light in vacuum is denoted by 'c' and the speed of light in a medium is 'V', how is the absolute refractive index (μ) defined?", o: ["μ = V / c", "μ = c + V", "μ = c / V", "μ = V × c"], a: 2, e: "Absolute refractive index compares the speed of light in a vacuum to the slower speed in the medium.", n: "Since nothing is faster than 'c', the absolute refractive index of any physical medium is always mathematically greater than 1." }
+                ]
+            },
+            ch2: {
+                title: "Refraction Through Lenses (Core Concepts)",
+                questions: [
+                    { q: "Which type of lens is thicker at the center and thinner at the edges?", o: ["Concave lens", "Convex lens", "Plano-concave lens", "Cylindrical lens"], a: 1, e: "A convex lens bulges outwards at the center and is therefore thicker in the middle.", n: "Convex lenses are also known as 'converging lenses' because they bring parallel rays of light to a single focus point. Concave lenses are thinner at the center." },
+                    { q: "What is the SI unit of power of a lens?", o: ["Meter", "Watt", "Diopter", "Joule"], a: 2, e: "The power of a lens is measured in Diopters (D).", n: "Power is mathematically the reciprocal of the focal length expressed in meters (P = 1/f). A convex lens has positive power, while a concave lens has negative power." },
+                    { q: "A ray of light passing through the optical center of a thin lens:", o: ["Passes undeviated", "Passes through the focus", "Becomes parallel to the principal axis", "Reflects back along the same path"], a: 0, e: "The optical center acts like a very thin, flat glass slab. Light passes straight through without suffering any overall angular deviation.", n: "This is one of the primary 'construction rays' you absolutely must use for drawing accurate ray diagrams in the board exam." },
+                    { q: "State the lens formula relating object distance (u), image distance (v), and focal length (f).", o: ["1/f = 1/u + 1/v", "1/f = 1/v - 1/u", "1/f = 1/u - 1/v", "f = u + v"], a: 1, e: "The correct lens formula features a minus sign: 1/f = 1/v - 1/u.", n: "Do not confuse this with the mirror formula, which has a plus sign (1/f = 1/v + 1/u). Always apply the Cartesian sign convention before substituting values." },
+                    { q: "Linear magnification (m) produced by a lens is defined as the ratio of:", o: ["Size of object to size of image", "Image distance to focal length", "Size of image to size of object", "Focal length to object distance"], a: 2, e: "Magnification is mathematically defined as the height of the image divided by the height of the object (m = h'/h).", n: "In terms of distance, magnification can also be expressed as m = v/u for lenses. A negative magnification means the image is real and inverted." },
+                    { q: "A lens can be imagined as being constructed from a set of tiny, stacked glass prisms. In a convex lens, how do these theoretical prisms orient themselves?", o: ["Their bases face towards the principal axis.", "Their bases face away from the principal axis.", "They form a perfect flat block.", "Their bases alternate direction randomly."], a: 0, e: "Because a prism always bends light towards its thicker base, arranging the prisms with their thick bases pointing at the center axis forces all light rays to converge inward.", n: "Conversely, a concave lens acts like a stack of prisms with their bases facing outward (away from the axis), causing incoming light rays to diverge." },
+                    { q: "Which type of lens is used as a simple magnifying glass?", o: ["A concave lens", "A convex lens of long focal length", "A convex lens of short focal length", "A cylindrical lens"], a: 2, e: "A magnifying glass is simply a convex lens. To get high magnification power (P = 1/f), the focal length must be short.", n: "For it to work as a magnifier, you must place the object very close to the lens (specifically between the optical center and the principal focus)." },
+                    { q: "If the focal length of a convex lens is 50 cm, what is its power?", o: ["+50 D", "+2 D", "-2 D", "+0.02 D"], a: 1, e: "First, convert focal length to meters: f = 50 cm = 0.5 m. Power P = 1/f = 1/0.5 = +2 Diopters.", n: "Remember, convex lenses always have a positive focal length (and thus positive power). Concave lenses always have a negative focal length." }
+                ]
+            },
+            ch3: {
+                title: "Spectrum and Scattering (Core Concepts)",
+                questions: [
+                    { q: "The phenomenon of splitting of white light into its constituent colors when passing through a prism is called:", o: ["Refraction", "Reflection", "Dispersion", "Scattering"], a: 2, e: "Dispersion is the separation of visible light into its different colors (the spectrum).", n: "This occurs because different colors of light have different wavelengths, and thus travel at slightly different speeds inside the glass prism, causing them to bend by different amounts." },
+                    { q: "Which color of the visible spectrum deviates the LEAST when passing through a glass prism?", o: ["Violet", "Blue", "Yellow", "Red"], a: 3, e: "Red light has the longest wavelength and travels the fastest in glass, so it bends (deviates) the least.", n: "Violet deviates the most because it has the shortest wavelength and travels the slowest through the glass prism. Remember the sequence VIBGYOR from bottom to top." },
+                    { q: "Which electromagnetic radiation has the highest frequency and highest energy?", o: ["Radio waves", "X-rays", "Gamma rays", "Ultraviolet rays"], a: 2, e: "Gamma rays sit at the extreme end of the electromagnetic spectrum, possessing the shortest wavelength and highest frequency.", n: "Because energy is directly proportional to frequency, gamma rays are highly penetrating and dangerous. Radio waves sit at the opposite end with the lowest frequency." },
+                    { q: "The blue color of the sky is primarily due to the phenomenon of:", o: ["Dispersion of light", "Total Internal Reflection", "Scattering of light", "Interference of light"], a: 2, e: "The sky appears blue due to the scattering of sunlight by fine gas molecules in the Earth's atmosphere.", n: "According to Rayleigh's law, shorter wavelengths (like blue and violet) scatter much more intensely than longer wavelengths (like red). Our eyes are more sensitive to blue, so the sky looks blue." },
+                    { q: "Which part of the electromagnetic spectrum is associated with 'heat' and can be detected by a blackened thermometer?", o: ["Ultraviolet radiation", "Visible light", "Infrared radiation", "Microwaves"], a: 2, e: "Infrared (IR) radiation produces a strong, invisible heating effect.", n: "If you move a thermometer just past the red end of a visible spectrum cast by a prism, the temperature will rise significantly, proving the existence of invisible infrared waves." },
+                    { q: "Arrange the following electromagnetic waves in order of INCREASING wavelength: Visible light, X-rays, Microwaves, Ultraviolet.", o: ["Microwaves, Visible light, Ultraviolet, X-rays", "X-rays, Ultraviolet, Visible light, Microwaves", "Ultraviolet, X-rays, Microwaves, Visible light", "Visible light, Microwaves, X-rays, Ultraviolet"], a: 1, e: "X-rays are very short. UV is next. Then Visible light. Microwaves are very long.", n: "The complete sequence from shortest to longest wavelength is: Gamma, X-rays, UV, Visible, Infrared, Microwaves, Radio waves. Memorize this sequence perfectly." },
+                    { q: "What property is absolutely common to ALL electromagnetic radiations (from Gamma to Radio) when traveling in a vacuum?", o: ["They all have the same wavelength.", "They all have the same frequency.", "They all travel at the exact same speed ($3 \times 10^8$ m/s).", "They are all visible to the human eye."], a: 2, e: "In a pure vacuum, the speed of all EM waves is perfectly identical: 'c' or $3 \times 10^8$ m/s.", n: "They only travel at different speeds when they enter a material medium (like glass or water), which is exactly what causes dispersion." },
+                    { q: "Which invisible electromagnetic radiation is commonly used for night photography and in TV remote controls?", o: ["Ultraviolet rays", "X-rays", "Infrared rays", "Gamma rays"], a: 2, e: "Infrared rays are not scattered much by the atmosphere and can penetrate fog and mist well, making them ideal for night-vision cameras and remote signals.", n: "Conversely, Ultraviolet (UV) rays are used for sterilizing water and detecting forged currency." }
+                ]
+            }
+        },
+        medium: {
+            ch1: {
+                title: "Refraction at Plane Surfaces (Board Applications)",
+                questions: [
+                    { q: "The lateral displacement of a ray passing through a parallel-sided glass slab DOES NOT depend on:", o: ["The thickness of the glass slab", "The angle of incidence", "The refractive index of the glass", "The shape of the surrounding object"], a: 3, e: "Lateral displacement depends strictly on the slab's thickness, the angle of incidence, and the refractive index (which itself varies with color).", n: "Increasing the thickness of the slab or increasing the angle of incidence will directly increase the lateral displacement (the perpendicular distance between the original incident ray and the emergent ray)." },
+                    { q: "If the refractive index of water with respect to air is 4/3, what is the refractive index of air with respect to water?", o: ["4/3", "3/4", "1", "7/3"], a: 1, e: "By the principle of reversibility, the refractive index of medium 1 w.r.t 2 is simply the reciprocal of medium 2 w.r.t 1.", n: "Mathematically, $^a\\mu_w$ = 4/3. Therefore, $^w\\mu_a$ = 1 / (4/3) = 3/4. This is a very common 1-mark numerical in Section A." },
+                    { q: "The critical angle for ordinary glass with respect to air is approximately:", o: ["24°", "42°", "49°", "90°"], a: 1, e: "For crown glass, the critical angle is roughly 41.8°, commonly approximated as 42° in ICSE board problems.", n: "A critical angle of 42° means any light ray hitting a glass-air boundary at an angle strictly greater than 42° (like 45° inside a right-angled prism) will undergo Total Internal Reflection (TIR)." },
+                    { q: "When viewing an object through a thick glass mirror, multiple images are formed. Which image is visually the brightest?", o: ["The first image", "The second image", "The third image", "They are all equally bright"], a: 1, e: "The second image is the brightest because it is formed by strong, total internal reflection from the silvered back surface of the thick mirror.", n: "The first image is formed by weak, partial reflection from the front unsilvered glass surface. The subsequent images fade in brightness due to repeated internal reflections." },
+                    { q: "A coin placed in a beaker containing water appears raised by 3 cm. If the refractive index of water is 4/3, calculate the real depth of the water.", o: ["9 cm", "12 cm", "4 cm", "16 cm"], a: 1, e: "Shift = Real Depth × (1 - 1/μ). 3 = Real Depth × (1 - 3/4). 3 = Real Depth × (1/4). Real Depth = 12 cm.", n: "Alternatively, use Apparent = Real/μ. Shift = Real - Apparent. 3 = Real - Real/(4/3) = Real - 3Real/4 = Real/4. Thus Real = 12 cm. This is a standard 2-mark board problem." },
+                    { q: "To deviate a ray of light strictly through 90° using Total Internal Reflection, which specific prism must be used?", o: ["An equilateral prism (60-60-60)", "A right-angled isosceles prism (45-45-90)", "A 60-30-90 prism", "Any glass slab"], a: 1, e: "Light enters perpendicular to one of the shorter faces, hits the hypotenuse at an angle of incidence of 45°. Since 45° > critical angle (42°), it reflects entirely at 90°.", n: "This exact prism (45-45-90) is used heavily in periscopes to bend the light path around corners without losing any light intensity." },
+                    { q: "Why is a totally reflecting prism often preferred over a standard plane mirror in optical instruments like periscopes and binoculars?", o: ["A prism is cheaper to manufacture.", "A plane mirror absorbs some light and produces multiple faint images, while a prism reflects 100% of light via TIR.", "A plane mirror causes severe chromatic dispersion.", "A prism is lighter in weight."], a: 1, e: "Total Internal Reflection guarantees exactly 100% reflection. Standard mirrors absorb a fraction of the light (about 10-20%) and their thick glass fronts can cause ghosting (multiple images).", n: "This theoretical comparison is a highly favored 2-mark reasoning question in the board exam." },
+                    { q: "The speed of light in vacuum is $3 \times 10^8$ m/s. If the absolute refractive index of a glass block is 1.5, what is the speed of light inside the glass?", o: ["$4.5 \times 10^8$ m/s", "$2.0 \times 10^8$ m/s", "$3.0 \times 10^8$ m/s", "$1.5 \times 10^8$ m/s"], a: 1, e: "Using the formula μ = c / V. Rearranging gives V = c / μ. V = ($3 \times 10^8$) / 1.5 = $2 \times 10^8$ m/s.", n: "Light must slow down when entering an optically denser medium. The higher the refractive index, the slower the speed of light." }
+                ]
+            },
+            ch2: {
+                title: "Refraction Through Lenses (Board Applications)",
+                questions: [
+                    { q: "Where is the image formed when an object is placed exactly at the principal focus (F) of a convex lens?", o: ["At 2F", "Between F and 2F", "At Infinity", "At the optical center"], a: 2, e: "When the object is at F, the refracted rays become perfectly parallel to each other. Parallel rays are assumed to meet at mathematical infinity.", n: "The image formed at infinity is real, inverted, and highly magnified. This precise setup is used in searchlights and spotlights." },
+                    { q: "Which statement accurately describes the magnification (m) produced by a concave lens?", o: ["m is always negative.", "m is always greater than 1.", "m is always positive and strictly less than 1.", "m can be positive or negative depending on object distance."], a: 2, e: "A concave lens ALWAYS forms a virtual, erect, and diminished image, regardless of where the object is placed.", n: "Because the image is always erect, 'm' must be positive. Because the image is always diminished (smaller), 'm' is mathematically less than 1. (e.g., m = +0.5)." },
+                    { q: "According to the strict Cartesian sign convention, which of the following is true regarding focal length?", o: ["Both convex and concave lenses have positive focal lengths.", "Convex lens has a negative focal length; Concave has a positive.", "Convex lens has a positive focal length; Concave has a negative.", "Focal length sign depends entirely on the object distance."], a: 2, e: "By convention, the active principal focus of a convex lens lies on the positive X-axis (right side), while for a concave lens it lies on the negative X-axis (left side).", n: "This sign convention is non-negotiable for numericals. If a problem states 'a lens of power -2.0D', you must immediately decode that it is a concave lens." },
+                    { q: "An object is placed at a distance of exactly 2F in front of a convex lens. The image formed is:", o: ["Real, inverted, and magnified", "Virtual, erect, and diminished", "Real, inverted, and of the exact same size", "Virtual, erect, and magnified"], a: 2, e: "When an object is at 2F, the convex lens forms an image exactly at 2F on the far side. The height is perfectly identical.", n: "This is the only position where a convex lens produces an image of the exact same physical size as the object (yielding a magnification m = -1)." },
+                    { q: "If the linear magnification produced by a lens is mathematically m = -2, what are the precise characteristics of the image?", o: ["Virtual, erect, and twice the size", "Real, inverted, and half the size", "Real, inverted, and twice the size", "Virtual, erect, and half the size"], a: 2, e: "The negative sign (-) proves the image is real and inverted. The number magnitude (2) proves it is twice as large (magnified).", n: "A real image is always inverted. The negative sign originates from the fact that the image height (h') points downwards on the negative Y-axis." },
+                    { q: "To use a convex lens as a simple magnifying glass (simple microscope), where MUST the object be placed?", o: ["At infinity", "Beyond 2F", "At F", "Between the Optical Center (O) and the Principal Focus (F)"], a: 3, e: "When placed very close to the lens (inside F), the lens cannot converge the rays enough to form a real image. Instead, it forms a virtual, erect, and highly magnified image on the same side as the object.", n: "This is the core working principle of a jeweler's loupe or a reading glass. It is the only scenario where a convex lens produces a virtual image." },
+                    { q: "A convex lens has a focal length of 10 cm. An object is placed at a distance of 20 cm in front of it (u = -20 cm). What is the image distance (v)?", o: ["-20 cm", "+10 cm", "+20 cm", "-10 cm"], a: 2, e: "Using 1/f = 1/v - 1/u. 1/10 = 1/v - (1/-20). 1/10 = 1/v + 1/20. Rearranging: 1/v = 1/10 - 1/20 = 1/20. Thus, v = +20 cm.", n: "Notice that since f=10, placing the object at 20 cm means it is exactly at 2F. As expected from theory, the image is formed exactly at 2F on the other side (+20 cm)." },
+                    { q: "When using the lens formula, what is the mandatory sign convention for the image distance (v) of ANY virtual image?", o: ["Always positive", "Always negative", "Positive for convex, negative for concave", "Depends on the focal length"], a: 1, e: "A virtual image is always formed on the same side as the object (the front of the lens). By Cartesian convention, distances measured to the left of the optical center are negative.", n: "If you calculate 'v' and get a negative number, you have mathematical proof that the image is virtual. Real images yield a positive 'v'." }
+                ]
+            },
+            ch3: {
+                title: "Spectrum and Scattering (Board Applications)",
+                questions: [
+                    { q: "Under what specific condition does a prism produce minimum deviation?", o: ["When angle of incidence > angle of emergence", "When the refracted ray inside is parallel to the base of the prism", "When angle of incidence is exactly 90°", "When the prism is placed in a denser medium"], a: 1, e: "Minimum deviation occurs when light passes symmetrically through the prism, causing the internal refracted ray to travel perfectly parallel to the base of the equilateral prism.", n: "Under this specific condition of minimum deviation, the angle of incidence exactly equals the angle of emergence ($i = e$)." },
+                    { q: "According to Rayleigh's law of scattering, the intensity of scattered light is mathematically proportional to:", o: ["λ (Wavelength)", "1 / λ²", "1 / λ⁴", "λ⁴"], a: 2, e: "Rayleigh discovered that scattering is inversely proportional to the fourth power of the wavelength (Intensity ∝ 1/λ⁴).", n: "This severe mathematical relationship means that shorter wavelengths (like blue) are scattered exponentially more violently than longer wavelengths (like red). Blue light scatters nearly 10 times more than red light." },
+                    { q: "Why is exposure to Ultraviolet (UV) radiation considered dangerous to human health?", o: ["It produces severe internal heating.", "It causes severe skin burns, cell damage, and can lead to skin cancer.", "It destroys the bones.", "It causes rapid freezing of tissues."], a: 1, e: "UV rays have very high frequency and high energy. They can damage cellular DNA, causing mutations that lead to skin cancer and eye damage.", n: "However, a very small, safe amount of UV exposure is necessary for the human body to synthesize Vitamin D." },
+                    { q: "In a pure vacuum, the speed of different colors of light (Red, Green, Violet) is:", o: ["Red is fastest, Violet is slowest", "Violet is fastest, Red is slowest", "All colors travel at the exact same speed", "Green is fastest"], a: 2, e: "In a vacuum, all electromagnetic waves (from radio to gamma, including all visible colors) travel identically at 'c' ($3 \times 10^8$ m/s).", n: "Dispersion only happens in a material medium (like glass or water) because the refractive index, and therefore the speed of light, becomes dependent on the wavelength in those media. Vacuum causes zero dispersion." },
+                    { q: "Danger signals and tail lights are always painted red primarily because:", o: ["Red light is highly sensitive to the human eye.", "Red light has the longest wavelength and scatters the least by fog and smoke.", "Red light travels faster in air than other colors.", "Red light scatters the most, catching immediate attention."], a: 1, e: "Because red has the longest visible wavelength, it undergoes the absolute minimum amount of scattering in the atmosphere according to Rayleigh's law.", n: "Since it is not scattered away by the air, red light can cut through thick fog, smoke, or rain, allowing the crucial danger signal to be seen from very far distances." },
+                    { q: "Why does the sun appear distinctly red at sunrise and sunset?", o: ["The sun cools down near the horizon.", "The atmosphere acts like a red glass prism.", "Sunlight travels through a thicker layer of atmosphere; shorter blue wavelengths are scattered away, leaving mostly red light to reach our eyes.", "Red light bends the most towards the ground."], a: 2, e: "At the horizon, sunlight must travel a much longer distance through the air. The blue and violet light gets completely scattered away in all directions by the air molecules.", n: "Only the longer wavelengths (red, orange) survive the long journey unscattered to reach the observer's eye. During midday, the sun is overhead (shorter path), so less blue scatters away, making it look white/yellow." },
+                    { q: "Which property determines the amount of deviation a specific color undergoes when passing through a glass prism?", o: ["Its amplitude", "Its wavelength (or frequency)", "The intensity of the light source", "The temperature of the prism"], a: 1, e: "Deviation relies heavily on wavelength. The refractive index of glass is higher for shorter wavelengths (violet) and lower for longer wavelengths (red).", n: "Therefore, violet is slowed down the most and bent (deviated) the most, while red is slowed down the least and deviated the least." }
+                ]
+            }
+        }
+    };
+
+    let currentLevel = 'easy';
+    let currentChapter = 'ch1';
+    let loggedInUser = localStorage.getItem('icsePhysicsUser') || null;
+    let userAnswers = {};
+    let quizScores = {};
+
+    function initApp() {
+        if (!loggedInUser) {
+            document.getElementById('login-overlay').style.display = 'flex';
+            document.getElementById('app-content').style.display = 'none';
+            return;
+        }
+
+        document.getElementById('login-overlay').style.display = 'none';
+        document.getElementById('app-content').style.display = 'block';
+        
+        const displayName = loggedInUser.charAt(0).toUpperCase() + loggedInUser.slice(1);
+        document.getElementById('welcome-text').innerText = `Welcome, ${displayName}`;
+
+        const savedAnswers = localStorage.getItem(`icsePhysicsAnswers_${loggedInUser}`);
+        const savedScores = localStorage.getItem(`icsePhysicsScores_${loggedInUser}`);
+
+        userAnswers = savedAnswers ? JSON.parse(savedAnswers) : {
+            easy: { ch1: {}, ch2: {}, ch3: {} },
+            medium: { ch1: {}, ch2: {}, ch3: {} }
+        };
+        
+        quizScores = savedScores ? JSON.parse(savedScores) : {
+            easy: { ch1: null, ch2: null, ch3: null },
+            medium: { ch1: null, ch2: null, ch3: null }
+        };
+
+        loadQuiz('ch1');
+    }
+
+    function saveState() {
+        if(!loggedInUser) return;
+        localStorage.setItem(`icsePhysicsAnswers_${loggedInUser}`, JSON.stringify(userAnswers));
+        localStorage.setItem(`icsePhysicsScores_${loggedInUser}`, JSON.stringify(quizScores));
+    }
+    
+    function clearAppData() {
+        if (confirm("Are you sure you want to completely clear the local data? This will fix caching issues but will erase all scores and answers for all accounts on this device.")) {
+            localStorage.clear();
+            alert("Local storage wiped successfully. Reloading the app...");
+            location.reload(true);
+        }
+    }
+
+    function handleLogin() {
+        const userField = document.getElementById('username').value.trim().toLowerCase();
+        const passField = document.getElementById('password').value.trim();
+
+        // Validating the generic placeholder against specific accounts setup in system
+        if (validAccounts[userField] && validAccounts[userField] === passField) {
+            loggedInUser = userField;
+            localStorage.setItem('icsePhysicsUser', loggedInUser);
+            document.getElementById('login-error').style.display = 'none';
+            initApp();
+        } else {
+            document.getElementById('login-error').style.display = 'block';
+        }
+    }
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') handleLogin();
+    }
+
+    function handleLogout() {
+        localStorage.removeItem('icsePhysicsUser');
+        loggedInUser = null;
+        userAnswers = {};
+        quizScores = {};
+
+        document.getElementById('app-content').style.display = 'none';
+        document.getElementById('login-overlay').style.display = 'flex';
+
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('login-error').style.display = 'none';
+    }
+
+    function setLevel(level) {
+        currentLevel = level;
+        document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`btn-${level}`).classList.add('active');
+        loadQuiz(currentChapter);
+    }
+
+    function updateTabScores() {
+        const c1 = quizScores[currentLevel]['ch1'];
+        const c2 = quizScores[currentLevel]['ch2'];
+        const c3 = quizScores[currentLevel]['ch3'];
+        
+        const qLen1 = quizData[currentLevel]['ch1'].questions.length;
+        const qLen2 = quizData[currentLevel]['ch2'].questions.length;
+        const qLen3 = quizData[currentLevel]['ch3'].questions.length;
+        
+        document.getElementById('badge-ch1').innerHTML = c1 !== null ? `<span class="score-badge">${c1}/${qLen1}</span>` : '';
+        document.getElementById('badge-ch2').innerHTML = c2 !== null ? `<span class="score-badge">${c2}/${qLen2}</span>` : '';
+        document.getElementById('badge-ch3').innerHTML = c3 !== null ? `<span class="score-badge">${c3}/${qLen3}</span>` : '';
+    }
+
+    function loadQuiz(chapterId) {
+        currentChapter = chapterId;
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`tab-${chapterId}`).classList.add('active');
+        
+        updateTabScores();
+
+        document.getElementById('quiz-view').classList.add('active');
+        document.getElementById('report-view').classList.remove('active');
+
+        const activeData = quizData[currentLevel][chapterId];
+        document.getElementById('quiz-title').innerText = activeData.title;
+
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+
+        activeData.questions.forEach((qObj, index) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'question-block';
+            
+            const answeredOption = userAnswers[currentLevel][chapterId][index];
+            const isAnswered = answeredOption !== undefined;
+            
+            let optionsHTML = '';
+            qObj.o.forEach((opt, optIndex) => {
+                const isChecked = isAnswered && answeredOption === optIndex;
+                let optionClasses = 'option-label ';
+                
+                if (isAnswered) {
+                    optionClasses += 'locked ';
+                    if (optIndex === qObj.a) optionClasses += 'correct-choice ';
+                    else if (isChecked) optionClasses += 'incorrect-choice ';
+                }
+
+                optionsHTML += `
+                    <label class="${optionClasses}" id="label-${currentLevel}-${chapterId}-${index}-${optIndex}">
+                        <input type="radio" name="q-${currentLevel}-${chapterId}-${index}" value="${optIndex}" 
+                        ${isChecked ? 'checked' : ''}
+                        ${isAnswered ? 'disabled' : ''}
+                        onchange="selectAnswer('${chapterId}', ${index}, ${optIndex})">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            let feedbackHTML = '';
+            if (isAnswered) {
+                const isCorrect = answeredOption === qObj.a;
+                feedbackHTML = `
+                    <div id="feedback-${currentLevel}-${chapterId}-${index}" class="feedback-container ${isCorrect ? 'correct' : 'incorrect'}" style="display:block;">
+                        <div class="feedback-header" style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'};">
+                            ${isCorrect ? '✓ Correct!' : '✗ Incorrect.'}
+                        </div>
+                        <div class="feedback-panels">
+                            <div class="panel">
+                                <h4>Logic</h4>
+                                <p>${qObj.e}</p>
+                            </div>
+                            <div class="panel">
+                                <h4>Note</h4>
+                                <p>${qObj.n}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                feedbackHTML = `<div id="feedback-${currentLevel}-${chapterId}-${index}" class="feedback-container"></div>`;
+            }
+
+            qDiv.innerHTML = `
+                <div class="question-text">${index + 1}. ${qObj.q}</div>
+                <div class="options-grid">${optionsHTML}</div>
+                ${feedbackHTML}
+            `;
+            container.appendChild(qDiv);
+        });
+
+        const submitContainer = document.getElementById('submit-container');
+        if (quizScores[currentLevel][chapterId] !== null) {
+            submitContainer.innerHTML = `<button class="btn btn-primary" onclick="showReport()">📊 View Report (Score: ${quizScores[currentLevel][chapterId]}/${activeData.questions.length})</button>`;
+        } else {
+            submitContainer.innerHTML = `<button class="btn btn-primary" onclick="submitQuiz()">Submit & Get Final Report</button>`;
+        }
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.selectAnswer = function(chapterId, qIndex, optIndex) {
+        if (userAnswers[currentLevel][chapterId][qIndex] !== undefined) return;
+
+        userAnswers[currentLevel][chapterId][qIndex] = optIndex;
+        saveState(); 
+        
+        const qObj = quizData[currentLevel][chapterId].questions[qIndex];
+        const isCorrect = optIndex === qObj.a;
+        
+        for(let i=0; i<4; i++) {
+            const label = document.getElementById(`label-${currentLevel}-${chapterId}-${qIndex}-${i}`);
+            const input = label.querySelector('input');
+            
+            if (label && input) {
+                label.classList.add('locked');
+                input.disabled = true; 
+                
+                if (i === qObj.a) label.classList.add('correct-choice'); 
+                else if (i === optIndex) label.classList.add('incorrect-choice'); 
+            }
+        }
+        
+        const feedbackBox = document.getElementById(`feedback-${currentLevel}-${chapterId}-${qIndex}`);
+        feedbackBox.className = `feedback-container ${isCorrect ? 'correct' : 'incorrect'}`;
+        feedbackBox.innerHTML = `
+            <div class="feedback-header" style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'};">
+                ${isCorrect ? '✓ Correct!' : '✗ Incorrect.'}
+            </div>
+            <div class="feedback-panels">
+                <div class="panel">
+                    <h4>Logic</h4>
+                    <p>${qObj.e}</p>
+                </div>
+                <div class="panel">
+                    <h4>Note</h4>
+                    <p>${qObj.n}</p>
+                </div>
+            </div>
+        `;
+        feedbackBox.style.display = 'block';
+    }
+
+    window.submitQuiz = function() {
+        const activeData = quizData[currentLevel][currentChapter];
+        const totalQ = activeData.questions.length;
+        const answeredQ = Object.keys(userAnswers[currentLevel][currentChapter]).length;
+
+        if (answeredQ < totalQ) {
+            const confirmSubmit = confirm(`You have only answered ${answeredQ} out of ${totalQ} questions. Unanswered questions will be marked wrong. Do you want to submit anyway?`);
+            if(!confirmSubmit) return;
+        }
+
+        let score = 0;
+        activeData.questions.forEach((qObj, index) => {
+            if (userAnswers[currentLevel][currentChapter][index] === qObj.a) score++;
+        });
+        
+        quizScores[currentLevel][currentChapter] = score;
+        saveState(); 
+        
+        updateTabScores();
+        showReport();
+    }
+
+    window.showReport = function() {
+        const data = quizData[currentLevel][currentChapter];
+        const score = quizScores[currentLevel][currentChapter];
+        const totalQ = data.questions.length;
+
+        document.getElementById('quiz-view').classList.remove('active');
+        document.getElementById('report-view').classList.add('active');
+        
+        const reportContainer = document.getElementById('printable-report');
+        let reviewHTML = '';
+
+        data.questions.forEach((qObj, index) => {
+            const userAns = userAnswers[currentLevel][currentChapter][index];
+            const isAnswered = userAns !== undefined;
+            const isCorrect = isAnswered && (userAns === qObj.a);
+
+            const badgeClass = isCorrect ? 'badge-correct' : 'badge-incorrect';
+            const badgeText = isCorrect ? '✓ Correct' : '✗ Incorrect';
+            const userAnswerText = isAnswered ? qObj.o[userAns] : 'Not Answered';
+
+            reviewHTML += `
+                <div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
+                    <span class="review-badge ${badgeClass}">${badgeText}</span>
+                    <div class="question-text">${index + 1}. ${qObj.q}</div>
+                    
+                    <p style="margin-bottom: 5px;"><strong>Your Answer:</strong> 
+                        <span style="color: ${isCorrect ? 'var(--success)' : 'var(--danger)'}">${userAnswerText}</span>
+                    </p>
+                    
+                    ${!isCorrect ? `<p style="margin-bottom: 15px;"><strong>Correct Answer:</strong> <span style="color: var(--success); font-weight: bold;">${qObj.o[qObj.a]}</span></p>` : '<br>'}
+                    
+                    <div class="feedback-panels" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid #e2e8f0;">
+                            <strong style="color: var(--primary-dark);">Logic:</strong><br>
+                            <span style="font-size: 0.95rem;">${qObj.e}</span>
+                        </div>
+                        <div style="background:#fff; padding:12px; border-radius:6px; border:1px solid #e2e8f0;">
+                            <strong style="color: var(--primary-dark);">Note:</strong><br>
+                            <span style="font-size: 0.95rem;">${qObj.n}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        const percentage = ((score / totalQ) * 100).toFixed(0);
+        const dateString = new Date().toLocaleDateString();
+        const displayName = loggedInUser.charAt(0).toUpperCase() + loggedInUser.slice(1);
+
+        reportContainer.innerHTML = `
+            <div class="report-header">
+                <h2>Performance Report</h2>
+                <h3 style="color: var(--text-light);">${data.title}</h3>
+                <p>Student: <strong>${displayName}</strong> | Generated on: ${dateString}</p>
+            </div>
+            
+            <div class="score-box">
+                <p>TOTAL MARKS OBTAINED</p>
+                <h2>${score} / ${totalQ}</h2>
+                <p>Accuracy: ${percentage}%</p>
+            </div>
+
+            <h3 style="margin-bottom: 20px; text-align: center; color: var(--primary-dark);">Detailed Review</h3>
+            ${reviewHTML}
+        `;
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.backToQuizzes = function() {
+        loadQuiz(currentChapter);
+    }
+    
+    window.retakeQuiz = function() {
+        const confirmRetake = confirm(`Are you sure you want to erase your score and retake this quiz?`);
+        if(!confirmRetake) return;
+        
+        userAnswers[currentLevel][currentChapter] = {};
+        quizScores[currentLevel][currentChapter] = null;
+        saveState(); 
+        
+        loadQuiz(currentChapter);
+    }
+
+    window.exportPDF = function() {
+        const element = document.getElementById('printable-report');
+        const filename = `ICSE_Physics_Report_${loggedInUser}_${currentLevel}_${currentChapter}.pdf`;
+        
+        const opt = {
+            margin:       [15, 15, 15, 15],
+            filename:     filename,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    window.exportAllScores = function() {
+        const tempDiv = document.createElement('div');
+        tempDiv.style.padding = '30px';
+        tempDiv.style.fontFamily = 'sans-serif';
+        tempDiv.style.color = '#0f172a';
+        
+        const getScoreText = (val, level, ch) => {
+            if (val !== null) {
+                const total = quizData[level][ch].questions.length;
+                const percentage = ((val / total) * 100).toFixed(0);
+                return `<strong style="color: #10b981;">Marks: ${val} / ${total} &nbsp;&nbsp;|&nbsp;&nbsp; Percentage: ${percentage}%</strong>`;
+            }
+            return '<span style="color: #64748b;">Not Attempted</span>';
+        };
+        
+        const displayName = loggedInUser.charAt(0).toUpperCase() + loggedInUser.slice(1);
+
+        tempDiv.innerHTML = `
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h1 style="color: #2563eb; font-size: 28px;">ICSE Grade 10 Physics - Master Score Report</h1>
+                <p style="font-size: 16px; color: #64748b;">Student: <strong>${displayName}</strong> | Unit 2: Light | Generated on: ${new Date().toLocaleDateString()}</p>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <h2 style="background: #10b981; color: white; padding: 10px; border-radius: 6px;">Core Concepts (Easy)</h2>
+                <ul style="list-style: none; padding: 0; font-size: 18px; line-height: 2;">
+                    <li style="border-bottom: 1px solid #e2e8f0; padding: 10px 0;"><strong>Ch 1: Refraction</strong> <br> <span style="display: block; margin-top: 5px;">${getScoreText(quizScores.easy.ch1, 'easy', 'ch1')}</span></li>
+                    <li style="border-bottom: 1px solid #e2e8f0; padding: 10px 0;"><strong>Ch 2: Lenses</strong> <br> <span style="display: block; margin-top: 5px;">${getScoreText(quizScores.easy.ch2, 'easy', 'ch2')}</span></li>
+                    <li style="border-bottom: 1px solid #e2e8f0; padding: 10px 0;"><strong>Ch 3: Spectrum</strong> <br> <span style="display: block; margin-top: 5px;">${getScoreText(quizScores.easy.ch3, 'easy', 'ch3')}</span></li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom: 30px;">
+                <h2 style="background: #f59e0b; color: white; padding: 10px; border-radius: 6px;">Board Applications (Medium)</h2>
+                <ul style="list-style: none; padding: 0; font-size: 18px; line-height: 2;">
+                    <li style="border-bottom: 1px solid #e2e8f0; padding: 10px 0;"><strong>Ch 1: Refraction</strong> <br> <span style="display: block; margin-top: 5px;">${getScoreText(quizScores.medium.ch1, 'medium', 'ch1')}</span></li>
+                    <li style="border-bottom: 1px solid #e2e8f0; padding: 10px 0;"><strong>Ch 2: Lenses</strong> <br> <span style="display: block; margin-top: 5px;">${getScoreText(quizScores.medium.ch2, 'medium', 'ch2')}</span></li>
+                    <li style="border-bottom: 1px solid #e2e8f0; padding: 10px 0;"><strong>Ch 3: Spectrum</strong> <br> <span style="display: block; margin-top: 5px;">${getScoreText(quizScores.medium.ch3, 'medium', 'ch3')}</span></li>
+                </ul>
+            </div>
+        `;
+
+        const opt = {
+            margin:       15,
+            filename:     `ICSE_Physics_Master_Score_Report_${loggedInUser}.pdf`,
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(tempDiv).save();
+    }
+
+    window.onload = initApp;
+</script>
+
+</body>
+</html>
